@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Virtual Love Letter — Click to Reveal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fdeef2;
+        --paper: #fff7f9;
+        --accent: #ff6fa3;
+        --muted: #7a6b6b;
+        --gold: #c08b4b;
+        --radius: 16px;
+        --card-pad: 20px;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: radial-gradient(
+            800px 300px at 10% 10%,
+            rgba(255, 111, 163, 0.06),
+            transparent 6%
+          ),
+          linear-gradient(180deg, var(--bg), #fff 120%);
+        color: #2b2b2b;
+      }
+      .center {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      /* Envelope container */
+      .envelope-wrap {
+        width: 100%;
+        max-width: 920px;
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 18px;
+      }
+      @media (max-width: 880px) {
+        .envelope-wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .letter-area {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0.98)
+        );
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* paper */
+      .paper {
+        background: var(--paper);
+        border-radius: 12px;
+        padding: 28px;
+        min-height: 420px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6),
+          0 6px 20px rgba(14, 14, 14, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .paper::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+          transparent 0 2px,
+          rgba(0, 0, 0, 0.01) 2px,
+          transparent 3px
+        );
+        background-size: 100% 12px;
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      .letter-title {
+        font-family: "Great Vibes", cursive;
+        font-size: 36px;
+        color: var(--accent);
+        margin: 0 0 6px 0;
+      }
+      .letter-sub {
+        color: var(--muted);
+        margin: 0 0 18px 0;
+      }
+
+      /* clickable elements area */
+      .elements {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .el {
+        background: linear-gradient(180deg, #fff, #fff8);
+        border-radius: 12px;
+        padding: 12px;
+        min-width: 110px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .el:active {
+        transform: translateY(2px);
+      }
+      .el:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      .icon {
+        font-size: 26px;
+        padding: 10px;
+        border-radius: 10px;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.6),
+          rgba(255, 255, 255, 0.1)
+        );
+        border: 1px solid rgba(0, 0, 0, 0.03);
+      }
+      .label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+        text-align: center;
+      }
+
+      /* envelope/side panel */
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .envelope {
+        background: linear-gradient(180deg, #fff, #fffefc);
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+      .seal {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #ff7ab6, #ff4b90);
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        margin: auto;
+        box-shadow: 0 6px 20px rgba(255, 75, 144, 0.18),
+          inset 0 -3px 5px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+      }
+
+      .meta {
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .music-toggle {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        margin-top: 6px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.03);
+      }
+      .btn-small {
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--accent);
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      /* modal reveal */
+      .reveal-modal {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(2, 8, 18, 0.45);
+        z-index: 60;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s;
+      }
+      .reveal-modal.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .card {
+        background: linear-gradient(180deg, #fffdfc, #fff);
+        border-radius: 14px;
+        padding: 22px;
+        max-width: 520px;
+        width: 92%;
+        box-shadow: 0 30px 80px rgba(6, 10, 20, 0.45);
+        transform: translateY(12px);
+        transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+      .reveal-modal.show .card {
+        transform: translateY(0);
+      }
+
+      .card-title {
+        font-family: "Great Vibes", cursive;
+        font-size: 28px;
+        color: var(--accent);
+        margin: 0;
+      }
+      .card-body {
+        color: #222;
+        margin-top: 10px;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      .close-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+      }
+      .close-btn {
+        background: transparent;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      /* secret hint (tiny) */
+      .secret-hint {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        font-size: 10px;
+        color: rgba(0, 0, 0, 0.12);
+      }
+
+      /* confetti canvas */
+      #confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 70;
+      }
+
+      /* helper styles */
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* small responsive */
+      @media (max-width: 480px) {
+        .el {
+          min-width: 48%;
+        }
+        .letter-title {
+          font-size: 28px;
+        }
+        .card {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="center" role="application" aria-label="Virtual love letter app">
+      <div class="envelope-wrap" id="app">
+        <!-- MAIN LETTER -->
+        <div class="letter-area">
+          <div class="paper" id="paperArea" tabindex="0" aria-label="Letter">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 12px;
+              "
+            >
+              <div>
+                <div class="letter-title">My Little Letter</div>
+                <div class="letter-sub small">
+                  Click the little treasures to reveal something I wrote for
+                  you.
+                </div>
+              </div>
+              <div class="secret-hint">Pssst...there are hidden spots 😉</div>
+            </div>
+
+            <div class="elements" id="elements">
+              <!-- clickable elements inserted by JS -->
+            </div>
+
+            <hr
+              style="
+                margin: 18px 0;
+                border: none;
+                height: 1px;
+                background: linear-gradient(
+                  90deg,
+                  transparent,
+                  rgba(0, 0, 0, 0.04),
+                  transparent
+                );
+              "
+            />
+
+            <div class="muted small">
+              Tip: Long-press/tap-and-hold the paper for a secret. Try the
+              top-right corner too.
+            </div>
+          </div>
+        </div>
+
+        <!-- ENVELOPE / SIDE PANEL -->
+        <aside class="side">
+          <div class="envelope" aria-hidden="false">
+            <div
+              style="
+                display: flex;
+                justify-content: center;
+                margin-bottom: 12px;
+              "
+            >
+              <div id="seal" class="seal" title="Click to open a special note">
+                ♥
+              </div>
+            </div>
+            <div class="meta">Sealed with a heartbeat</div>
+
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                margin-top: 12px;
+                justify-content: center;
+                align-items: center;
+              "
+            >
+              <div
+                class="music-toggle"
+                id="musicToggle"
+                role="button"
+                tabindex="0"
+                aria-pressed="false"
+              >
+                <span id="musicIcon">🎵</span>
+                <button id="musicBtn" class="btn-small">Play Ambiance</button>
+              </div>
+            </div>
+
+            <div
+              style="
+                margin-top: 14px;
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+              "
+            >
+              <button class="btn-small" id="restartBtnSide">Restart</button>
+              <button
+                class="btn-small"
+                id="customizeOpen"
+                title="Show customization guide in console"
+              >
+                Guide
+              </button>
+            </div>
+
+            <div style="margin-top: 12px; text-align: center">
+              <div class="small">
+                Designed for sharing — edit messages easily in the code.
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="
+              background: linear-gradient(180deg, #fff, #fffefc);
+              padding: 12px;
+              border-radius: 12px;
+              border: 1px solid rgba(0, 0, 0, 0.03);
+            "
+          >
+            <div style="font-weight: 700; margin-bottom: 6px">
+              Letter Summary
+            </div>
+            <div id="summary" class="small muted">
+              5 secret sections — 2 hidden easter eggs.
+            </div>
+          </div>
+
+          <div
+            style="
+              background: linear-gradient(180deg, #fff, #fffefc);
+              padding: 10px;
+              border-radius: 12px;
+              border: 1px solid rgba(0, 0, 0, 0.03);
+            "
+          >
+            <div style="font-weight: 700; margin-bottom: 6px">How to Use</div>
+            <div class="small muted">
+              Tap icons to reveal messages. Use the music toggle for ambiance.
+              Try secret spots for surprises.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Reveal Modal -->
+    <div
+      id="revealModal"
+      class="reveal-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+    >
+      <div class="card" role="document">
+        <div class="card-title" id="modalTitle">A message</div>
+        <div class="card-body" id="modalBody"></div>
+        <div
+          style="
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 14px;
+          "
+        >
+          <button class="close-btn" id="modalClose">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- confetti canvas -->
+    <canvas id="confetti"></canvas>
+
+    <script>
+      /* ============================
+   LOVE LETTER DATA (JSON)
+   - Edit this object to add/change content.
+   - Each section: key (id), label, icon, message (supports markdown-like [photo:<url>] placeholder),
+     animation: 'pulse'|'slide'|'fade', secret: boolean, egg (optional)
+  ============================ */
+      const loveLetterData = [
+        {
+          id: "heart1",
+          label: "Open When You Need a Hug",
+          icon: "💌",
+          message:
+            "<strong>Open when you need a hug ❤️</strong><br>Remember that time we sat under the rain and laughed until we couldn’t breathe? I'm sending you that hug now.",
+          animation: "pulse",
+          secret: false,
+        },
+        {
+          id: "stamp",
+          label: "Our First Date",
+          icon: "📮",
+          message:
+            "<strong>First date memory</strong><br>[photo:placeholder] <br>You wore that blue jacket and I pretended not to notice how nervous you were.",
+          animation: "slide",
+          secret: false,
+        },
+        {
+          id: "doodle",
+          label: "A Little Doodle",
+          icon: "✍️",
+          message:
+            "<strong>Just a doodle</strong><br>Sometimes I draw silly faces when I miss you. This is one of them — imagine it's winking at you.",
+          animation: "bounce",
+          secret: false,
+        },
+        {
+          id: "ribbon",
+          label: "Ticket to Laugh",
+          icon: "🎟️",
+          message:
+            "<strong>Ticket to laugh</strong><br>Here’s one silly promise: I will always share my fries with you. Always.",
+          animation: "slide",
+          secret: false,
+        },
+        {
+          id: "sealNote",
+          label: "Sealed Surprise",
+          icon: "💖",
+          message:
+            "<strong>Sealed with love</strong><br>This tiny note was sealed in a kiss. <em>Open it to find something extra.</em>",
+          animation: "pulse",
+          secret: false,
+        },
+
+        // Hidden egg (activated by clicking top-right corner)
+        {
+          id: "hiddenCorner",
+          label: "Hidden Corner (Easter Egg)",
+          icon: "✨",
+          message:
+            "<strong>Surprise!</strong><br>You found the secret corner — confetti and a silly serenade for you 🎉",
+          animation: "confetti",
+          secret: true,
+          egg: { confetti: true, sound: true },
+        },
+
+        // Hidden long-press egg (activated by long-press/tap-and-hold)
+        {
+          id: "longpressEgg",
+          label: "Long-press Secret",
+          icon: "🔒",
+          message:
+            "<strong>Psst...</strong><br>This secret only reveals to those who are patient. I love you to the moon and back 🌙",
+          animation: "fade",
+          secret: true,
+          egg: { confetti: true, sound: true },
+        },
+      ];
+
+      /* ============================
+   UI / Logic
+   - Renders elements from loveLetterData (non-secret first)
+   - Handles clicks, modal reveal, confetti, and music toggle
+  ============================ */
+
+      const elementsContainer = document.getElementById("elements");
+      const revealModal = document.getElementById("revealModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      const modalClose = document.getElementById("modalClose");
+      const confettiCanvas = document.getElementById("confetti");
+
+      let audioCtx = null;
+      let ambienceNode = null;
+      let musicPlaying = false;
+
+      // create UI elements (skip secrets in main list)
+      function renderElements() {
+        const visible = loveLetterData.filter((d) => !d.secret);
+        visible.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "el";
+          div.dataset.id = item.id;
+          div.setAttribute("role", "button");
+          div.setAttribute("tabindex", "0");
+
+          const ic = document.createElement("div");
+          ic.className = "icon";
+          ic.innerHTML = item.icon;
+          const lbl = document.createElement("div");
+          lbl.className = "label";
+          lbl.innerHTML = item.label;
+
+          div.appendChild(ic);
+          div.appendChild(lbl);
+
+          // animation style (subtle)
+          if (item.animation === "pulse")
+            div.style.transition = "transform .18s ease";
+          if (item.animation === "bounce")
+            div.style.transition = "transform .12s ease";
+          if (item.animation === "slide")
+            div.style.transition = "transform .2s cubic-bezier(.2,.9,.2,1)";
+
+          // click handler
+          div.addEventListener("click", () => revealItem(item));
+          div.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") revealItem(item);
+          });
+
+          elementsContainer.appendChild(div);
+        });
+      }
+
+      // reveal modal for an item
+      function revealItem(item) {
+        modalTitle.innerHTML = item.label;
+        // process message: support [photo:placeholder] or [photo:url]
+        let body = item.message;
+        body = body.replace(/\[photo:([^\]]+)\]/gi, (m, p1) => {
+          if (p1.trim().toLowerCase() === "placeholder") {
+            // simple inline SVG placeholder image
+            return `<div style="margin:10px 0"><img alt="memory" style="max-width:100%; border-radius:10px; box-shadow:0 4px 18px rgba(0,0,0,0.08)" src="data:image/svg+xml;utf8,${encodeURIComponent(
+              `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'>
+          <rect width='100%' height='100%' fill='#fff6f8'/>
+          <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#ffd7e6' font-family='Arial' font-size='36'>Photo placeholder</text>
+        </svg>`
+            )}" /></div>`;
+          } else {
+            // treat p1 as URL (user can replace in JSON)
+            return `<div style="margin:10px 0"><img alt="memory" style="max-width:100%; border-radius:10px; box-shadow:0 4px 18px rgba(0,0,0,0.08)" src="${p1}" /></div>`;
+          }
+        });
+
+        modalBody.innerHTML = body;
+
+        // show modal
+        revealModal.classList.add("show");
+        revealModal.setAttribute("aria-hidden", "false");
+
+        // handle eggs
+        if (item.egg) {
+          if (item.egg.sound) playChime();
+          if (item.egg.confetti) runConfetti();
+        }
+      }
+
+      // close modal
+      modalClose.addEventListener("click", closeModal);
+      revealModal.addEventListener("click", (e) => {
+        if (e.target === revealModal) closeModal();
+      });
+      function closeModal() {
+        revealModal.classList.remove("show");
+        revealModal.setAttribute("aria-hidden", "true");
+      }
+
+      /* -----------------------------
+   Secret triggers
+   - Top-right corner click triggers hiddenCorner egg
+   - Long-press on paper triggers longpressEgg
+   ----------------------------- */
+      function triggerSecretById(id) {
+        const item = loveLetterData.find((d) => d.id === id);
+        if (item) revealItem(item);
+      }
+
+      // top-right secret zone: visually hidden, but clickable
+      document.getElementById("paperArea").addEventListener("click", (e) => {
+        // get bounding rect and check if click within top-right 10% box
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x > rect.width * 0.78 && y < rect.height * 0.16) {
+          triggerSecretById("hiddenCorner");
+        }
+      });
+
+      // long-press / tap-and-hold detection
+      (function addLongPress() {
+        const el = document.getElementById("paperArea");
+        let timer = null;
+        const delay = 700; // ms
+        const onStart = (e) => {
+          timer = setTimeout(() => {
+            triggerSecretById("longpressEgg");
+          }, delay);
+        };
+        const cancel = () => {
+          if (timer) clearTimeout(timer);
+          timer = null;
+        };
+        el.addEventListener("touchstart", onStart);
+        el.addEventListener("mousedown", onStart);
+        el.addEventListener("touchend", cancel);
+        el.addEventListener("mouseup", cancel);
+        el.addEventListener("mouseleave", cancel);
+      })();
+
+      /* ============================
+   Confetti (simple)
+  ============================ */
+      const confettiCtx =
+        confettiCanvas.getContext && confettiCanvas.getContext("2d");
+      let confettiParticles = [];
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeConfetti);
+      resizeConfetti();
+
+      function random(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function createConfetti() {
+        confettiParticles = [];
+        for (let i = 0; i < 80; i++) {
+          confettiParticles.push({
+            x: random(0, confettiCanvas.width),
+            y: random(-confettiCanvas.height, 0),
+            r: random(6, 12),
+            d: random(4, 10),
+            color: ["#ff6fa3", "#ffd27a", "#ffd7e6", "#7be0ff"][
+              Math.floor(random(0, 4))
+            ],
+            tilt: random(-10, 10),
+            tiltSpeed: random(0.05, 0.12),
+          });
+        }
+        if (!animatingConfetti) animateConfetti();
+      }
+
+      let animatingConfetti = false;
+      function animateConfetti() {
+        if (!confettiCtx) return;
+        animatingConfetti = true;
+        let frame = 0;
+        function run() {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height
+          );
+          confettiParticles.forEach((p) => {
+            p.y += Math.cos(p.d) + 1 + p.r / 10;
+            p.x += Math.sin(p.d);
+            p.tilt += p.tiltSpeed;
+            confettiCtx.beginPath();
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.save();
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.tilt * 0.02);
+            confettiCtx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r);
+            confettiCtx.restore();
+          });
+          confettiParticles = confettiParticles.filter(
+            (p) => p.y < confettiCanvas.height + 20
+          );
+          frame++;
+          if (confettiParticles.length > 0 && frame < 400)
+            requestAnimationFrame(run);
+          else {
+            confettiCtx.clearRect(
+              0,
+              0,
+              confettiCanvas.width,
+              confettiCanvas.height
+            );
+            animatingConfetti = false;
+          }
+        }
+        run();
+      }
+
+      function runConfetti() {
+        createConfetti();
+      }
+
+      /* ============================
+   Tiny sound / chime using WebAudio
+  ============================ */
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+
+      function playChime() {
+        ensureAudioCtx();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = 660;
+        g.gain.setValueAtTime(0, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + 1.2);
+      }
+
+      /* ============================
+   Ambiance music (synth loop)
+   - Simple generated pad using oscillator + filter + LFO
+  ============================ */
+      function toggleAmbience() {
+        if (!musicPlaying) startAmbience();
+        else stopAmbience();
+      }
+      function startAmbience() {
+        ensureAudioCtx();
+        // create a gentle pad
+        const tri = audioCtx.createOscillator();
+        tri.type = "triangle";
+        tri.frequency.value = 220;
+        const tri2 = audioCtx.createOscillator();
+        tri2.type = "sine";
+        tri2.frequency.value = 330;
+
+        const master = audioCtx.createGain();
+        master.gain.value = 0.0;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 800;
+
+        const lfo = audioCtx.createOscillator();
+        lfo.type = "sine";
+        lfo.frequency.value = 0.12;
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 100;
+
+        tri.connect(filter);
+        tri2.connect(filter);
+        filter.connect(master);
+        master.connect(audioCtx.destination);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(tri.frequency);
+
+        tri.start();
+        tri2.start();
+        lfo.start();
+
+        // gentle fade in
+        master.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 1.2);
+
+        ambienceNode = { tri, tri2, lfo, master };
+        musicPlaying = true;
+        updateMusicUI();
+      }
+      function stopAmbience() {
+        if (!ambienceNode) return;
+        const now = audioCtx.currentTime;
+        ambienceNode.master.gain.linearRampToValueAtTime(0.0001, now + 0.9);
+        setTimeout(() => {
+          try {
+            ambienceNode.tri.stop();
+            ambienceNode.tri2.stop();
+            ambienceNode.lfo.stop();
+          } catch (e) {}
+          ambienceNode = null;
+        }, 1100);
+        musicPlaying = false;
+        updateMusicUI();
+      }
+      function updateMusicUI() {
+        document.getElementById("musicBtn").textContent = musicPlaying
+          ? "Pause Ambiance"
+          : "Play Ambiance";
+        document
+          .getElementById("musicToggle")
+          .setAttribute("aria-pressed", musicPlaying ? "true" : "false");
+        document.getElementById("musicIcon").textContent = musicPlaying
+          ? "🔊"
+          : "🎵";
+      }
+
+      /* ============================
+   Side controls
+  ============================ */
+      document.getElementById("seal").addEventListener("click", () => {
+        // open sealed surprise
+        const item = loveLetterData.find(
+          (d) => d.id === "sealNote" || d.id === "hiddenCorner"
+        );
+        if (item) revealItem(item);
+      });
+
+      document
+        .getElementById("musicToggle")
+        .addEventListener("click", toggleAmbience);
+      document
+        .getElementById("musicToggle")
+        .addEventListener("keypress", (e) => {
+          if (e.key === "Enter") toggleAmbience();
+        });
+
+      document
+        .getElementById("restartBtnSide")
+        .addEventListener("click", () => {
+          // visual tiny bounce + reset (here reset is simply brief confetti)
+          runConfetti();
+        });
+
+      /* ============================
+   Customize button: prints guide in console
+  ============================ */
+      document.getElementById("customizeOpen").addEventListener("click", () => {
+        console.clear();
+        console.log("💌 Virtual Love Letter — Customization Guide");
+        console.log(
+          " - Edit the loveLetterData array in the script to add/change sections."
+        );
+        console.log(
+          " - Fields: id, label, icon, message (supports [photo:placeholder] or [photo:url]), animation, secret (true/false), egg (optional)."
+        );
+        console.log(
+          " - Example: loveLetterData.push({id:'picnic', label:'Picnic', icon:'🧺', message:'We had fun...', animation:'slide'});"
+        );
+        console.log(
+          " - To add a real photo: use [photo:https://example.com/myphoto.jpg] inside message."
+        );
+        console.log(
+          " - Secrets: set secret:true to hide from main panel (only triggered by your code or special zones)."
+        );
+        console.log(
+          " - To automatically show confetti when revealing, include egg:{confetti:true, sound:true}"
+        );
+        alert(
+          "Customization guide printed to the browser console. Open DevTools (F12) to edit live."
+        );
+      });
+
+      /* ============================
+   Init
+  ============================ */
+      renderElements();
+
+      /* modal close with Escape */
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      /* global helper for eggs: expose runConfetti */
+      window.runConfetti = runConfetti;
+
+      /* small welcome chime after user interacts first time (to satisfy autoplay rules) */
+      let firstInteraction = false;
+      function onFirstTouch() {
+        if (firstInteraction) return;
+        firstInteraction = true;
+        ensureAudioCtx();
+        // small gentle chime
+        playChime();
+        window.removeEventListener("touchstart", onFirstTouch);
+        window.removeEventListener("mousedown", onFirstTouch);
+      }
+      window.addEventListener("touchstart", onFirstTouch);
+      window.addEventListener("mousedown", onFirstTouch);
+    </script>
+  </body>
+</html>

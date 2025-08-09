@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bible Character Quiz</title>
+    <style>
+      body {
+        font-family: "Georgia", serif;
+        background: #fdf6e3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .quiz-container {
+        background: #fff8e7;
+        border: 2px solid #d4b483;
+        border-radius: 12px;
+        padding: 20px;
+        max-width: 400px;
+        width: 100%;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        animation: fadeIn 0.5s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      h2 {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+      }
+      .option {
+        background: #f9e4b7;
+        border: none;
+        padding: 10px;
+        margin: 5px 0;
+        width: 100%;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.3s;
+      }
+      .option:hover {
+        background: #f6d490;
+      }
+      .feedback {
+        margin-top: 15px;
+        font-style: italic;
+      }
+      .progress {
+        font-size: 0.9rem;
+        color: #6b4f28;
+        margin-bottom: 10px;
+      }
+      .restart-btn {
+        background: #d4b483;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div class="progress" id="progress">Card 1/5</div>
+      <h2 id="clue">Loading...</h2>
+      <div id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="restart-btn" id="restartBtn" style="display: none">
+        Restart
+      </button>
+    </div>
+
+    <script>
+      // JSON data for the quiz
+      //   const quizData = [
+      //     {
+      //       clue: "This man built an ark to survive a great flood.",
+      //       options: ["Noah", "Moses", "Abraham", "David"],
+      //       answer: "Noah",
+      //       fact: "Correct! God made a rainbow covenant with Noah. (Genesis 9:13)",
+      //     },
+      //     {
+      //       clue: "She became queen and saved her people from destruction.",
+      //       options: ["Ruth", "Deborah", "Esther", "Mary"],
+      //       answer: "Esther",
+      //       fact: "Correct! Queen Esther risked her life to save the Jews. (Esther 4:14)",
+      //     },
+      //     {
+      //       clue: "This shepherd boy defeated a giant with a sling.",
+      //       options: ["David", "Joseph", "Joshua", "Gideon"],
+      //       answer: "David",
+      //       fact: "Correct! David defeated Goliath through faith in God. (1 Samuel 17:50)",
+      //     },
+      //     {
+      //       clue: "He was swallowed by a great fish for three days.",
+      //       options: ["Jonah", "Elijah", "Paul", "Peter"],
+      //       answer: "Jonah",
+      //       fact: "Correct! Jonah spent three days in the belly of a great fish. (Jonah 1:17)",
+      //     },
+      //     {
+      //       clue: "God gave him the Ten Commandments on Mount Sinai.",
+      //       options: ["Moses", "Aaron", "Solomon", "Elijah"],
+      //       answer: "Moses",
+      //       fact: "Correct! Moses received the Ten Commandments from God. (Exodus 31:18)",
+      //     },
+      //   ];
+
+      const quizData = [
+        {
+          clue: "Which prophet was told to marry a prostitute as part of his prophetic ministry?",
+          options: ["Ezekiel", "Jeremiah", "Hosea", "Isaiah"],
+          answer: "Hosea",
+          fact: "Correct! God commanded Hosea to marry Gomer to illustrate Israel's unfaithfulness (Hosea 1:2). This is one of the most dramatic object lessons in Scripture.",
+        },
+        {
+          clue: "Who was the only judge of Israel who is never recorded as making a bad decision?",
+          options: ["Samson", "Gideon", "Deborah", "Jephthah"],
+          answer: "Deborah",
+          fact: "Correct! While other judges had moral failings, Deborah (a female leader) is uniquely portrayed as consistently righteous (Judges 4-5).",
+        },
+        {
+          clue: "Which New Testament figure was 'caught up to the third heaven' according to his own writings?",
+          options: ["Peter", "John", "Paul", "Stephen"],
+          answer: "Paul",
+          fact: "Correct! Paul mentions this extraordinary experience in 2 Corinthians 12:2-4, though he downplays it to avoid boasting.",
+        },
+        {
+          clue: "Which of these biblical figures was NOT left-handed?",
+          options: ["Ehud", "Aod", "The 700 Benjamite warriors", "Paul"],
+          answer: "Paul",
+          fact: "Correct! Ehud (Judges 3:15), Aod (possibly same as Ehud), and the Benjamites (Judges 20:16) were left-handed. There's no biblical record of Paul's handedness.",
+        },
+        {
+          clue: "Who was the only person in Scripture to be said to have 'fulfilled the law'?",
+          options: ["Moses", "David", "Jesus", "Paul"],
+          answer: "Jesus",
+          fact: "Correct! Jesus said He came to fulfill the Law (Matthew 5:17). While others kept parts of the Law, only Christ completely fulfilled it.",
+        },
+        {
+          clue: "Which of these biblical numbers appears most frequently in Scripture?",
+          options: ["3", "7", "12", "40"],
+          answer: "7",
+          fact: "Correct! The number 7 appears over 700 times in Scripture (compared to 3: ~500, 12: ~190, 40: ~150). It represents divine completeness.",
+        },
+        {
+          clue: "Which prophet performed miracles most similar to those of Jesus?",
+          options: ["Elijah", "Elisha", "Isaiah", "Daniel"],
+          answer: "Elisha",
+          fact: "Correct! Elisha multiplied food (2 Kings 4:42-44), healed lepers (2 Kings 5), and even raised the dead (2 Kings 4:32-35) - all miracles Jesus would later perform.",
+        },
+        {
+          clue: "Who was the only biblical writer to acknowledge they might be wrong in their writing?",
+          options: ["Job", "Solomon", "Paul", "Peter"],
+          answer: "Paul",
+          fact: "Correct! In 1 Corinthians 7:40, Paul gives advice but says 'I think that I too have the Spirit of God' - showing remarkable humility.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      const clueEl = document.getElementById("clue");
+      const optionsEl = document.getElementById("options");
+      const feedbackEl = document.getElementById("feedback");
+      const progressEl = document.getElementById("progress");
+      const restartBtn = document.getElementById("restartBtn");
+
+      function loadQuestion() {
+        feedbackEl.textContent = "";
+        const question = quizData[currentQuestion];
+        clueEl.textContent = question.clue;
+        progressEl.textContent = `Card ${currentQuestion + 1}/${
+          quizData.length
+        }`;
+        optionsEl.innerHTML = "";
+        question.options.forEach((option) => {
+          const btn = document.createElement("button");
+          btn.textContent = option;
+          btn.classList.add("option");
+          btn.onclick = () => checkAnswer(option);
+          optionsEl.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(selected) {
+        const question = quizData[currentQuestion];
+        if (selected === question.answer) {
+          score++;
+          feedbackEl.style.color = "green";
+          feedbackEl.textContent = question.fact;
+        } else {
+          feedbackEl.style.color = "red";
+          feedbackEl.textContent = `Incorrect! ${question.fact}`;
+        }
+        setTimeout(() => {
+          currentQuestion++;
+          if (currentQuestion < quizData.length) {
+            loadQuestion();
+          } else {
+            endQuiz();
+          }
+        }, 2000);
+      }
+
+      function endQuiz() {
+        clueEl.textContent = `You scored ${score}/${quizData.length}!`;
+        optionsEl.innerHTML = "";
+        feedbackEl.textContent =
+          score >= 4
+            ? "🌟 Bible Scholar!"
+            : score >= 2
+            ? "📖 Faithful Beginner!"
+            : "🙏 Keep Studying!";
+        restartBtn.style.display = "inline-block";
+      }
+
+      restartBtn.addEventListener("click", () => {
+        currentQuestion = 0;
+        score = 0;
+        restartBtn.style.display = "none";
+        loadQuestion();
+      });
+
+      loadQuestion();
+    </script>
+  </body>
+</html>

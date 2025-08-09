@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Choose Your Own Adventure — Date Night</title>
+    <style>
+      :root {
+        --bg: #0f1724;
+        --card: #0b1220;
+        --accent: #ff7ab6;
+        --muted: #9aa6b2;
+        --glass: rgba(255, 255, 255, 0.03);
+        --radius: 14px;
+        --pad: 18px;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(
+            800px 400px at 10% 10%,
+            rgba(255, 122, 182, 0.06),
+            transparent 8%
+          ),
+          radial-gradient(
+            700px 300px at 90% 90%,
+            rgba(95, 199, 255, 0.03),
+            transparent 10%
+          ),
+          linear-gradient(180deg, var(--bg), #07101a 120%);
+        color: #e6eef6;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 900px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          transparent
+        );
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.7);
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 18px;
+      }
+
+      @media (max-width: 860px) {
+        .wrap {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+      }
+
+      header {
+        grid-column: 1/-1;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin: 0;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .game {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        padding: 20px;
+        border-radius: var(--radius);
+        min-height: 380px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+
+      .text {
+        background: var(--glass);
+        padding: 16px;
+        border-radius: 12px;
+        min-height: 140px;
+        font-size: 17px;
+        line-height: 1.45;
+        color: #eaf6ff;
+      }
+
+      .choices {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .choice-btn {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 12px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: left;
+        font-size: 16px;
+        transition: transform 0.12s, box-shadow 0.12s;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .choice-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+      .choice-emoji {
+        font-size: 18px;
+        width: 28px;
+        text-align: center;
+      }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .btn {
+        background: transparent;
+        color: var(--muted);
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn.primary {
+        background: linear-gradient(90deg, var(--accent), #7be0ff);
+        color: #05202a;
+        border: none;
+        font-weight: 600;
+      }
+
+      aside {
+        min-height: 380px;
+        padding: 18px;
+        border-radius: var(--radius);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.01),
+          transparent
+        );
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .panel-title {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .history {
+        flex: 1;
+        overflow: auto;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .hist-item {
+        font-size: 14px;
+        color: #cfeefc;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.01);
+      }
+      .progress {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress > i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), #7be0ff);
+        width: 0%;
+      }
+
+      .name-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      input[type="text"] {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        background: transparent;
+        color: inherit;
+        flex: 1;
+      }
+
+      footer {
+        grid-column: 1/-1;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" role="application" aria-label="Choose your adventure">
+      <header>
+        <div>
+          <h1>🌙 Date Night Adventure</h1>
+          <div class="subtitle">
+            A tiny interactive story — make choices & see sweet, silly, or
+            romantic endings.
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="btn-back" title="Go back">⬅ Back</button>
+          <button class="btn" id="btn-restart" title="Restart">
+            🔁 Restart
+          </button>
+        </div>
+      </header>
+
+      <main class="game" id="game">
+        <div
+          style="
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+          "
+        >
+          <div class="small" id="stepLabel">Step 0</div>
+          <div>
+            <span class="small" id="personalGreeting">Welcome!</span>
+          </div>
+        </div>
+
+        <div class="text" id="storyText" aria-live="polite">
+          Loading story...
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div
+          style="
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div class="small" id="nodeId" style="color: var(--muted)"></div>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button class="btn" id="saveBtn" title="Save (local)">
+              💾 Save
+            </button>
+            <button
+              class="btn primary"
+              id="customizeBtn"
+              title="Quick customize"
+            >
+              ✏️ Customize
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <aside>
+        <div>
+          <div class="panel-title">Personalize (optional)</div>
+          <div class="name-form">
+            <input id="playerName" placeholder="Enter a name (e.g., 'Ada')" />
+            <button class="btn" id="applyName">Apply</button>
+          </div>
+          <div class="small" style="margin-top: 8px">
+            Use a name to replace <code>{name}</code> tokens in the story text.
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-title">Progress</div>
+          <div class="progress" aria-hidden="true">
+            <i id="progressBar"></i>
+          </div>
+          <div class="small" style="margin-top: 6px" id="progressLabel">
+            0 / 0
+          </div>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column">
+          <div class="panel-title">History</div>
+          <div class="history" id="history"></div>
+        </div>
+
+        <div>
+          <div class="panel-title">Quick tips</div>
+          <div class="small">
+            ▶ Use the back button to try a different choice. <br />▶ Click
+            Customize to edit story JSON in your browser console (instructions
+            below).
+          </div>
+        </div>
+      </aside>
+
+      <footer>
+        Built with ♥ — edit the `storyData` variable to customize. See
+        instructions below.
+      </footer>
+    </div>
+
+    <script>
+      /* ---------------------------
+   Story JSON structure
+   - id: unique node id
+   - text: content (supports {name} token)
+   - choices: array of { text, target } (target is id of next node)
+   - ending: optional boolean true => final node
+---------------------------- */
+
+      const storyData = {
+        start: {
+          id: "start",
+          text: "It's date night! You both are deciding—do you want to go for pizza 🍕 or sushi 🍣?",
+          choices: [
+            { text: "Pizza 🍕 — cheesy and silly", target: "pizza" },
+            { text: "Sushi 🍣 — classy and romantic", target: "sushi" },
+          ],
+        },
+
+        // Pizza branch
+        pizza: {
+          id: "pizza",
+          text: "You get a giant pizza and the two of you end up sharing slices. Suddenly, a stray dog wanders by. Do you feed it or ignore it?",
+          choices: [
+            {
+              text: "Feed the dog — adopt a new friend 🐶",
+              target: "adoptDog",
+            },
+            {
+              text: "Ignore and keep chatting — more pizza please!",
+              target: "foodComa",
+            },
+          ],
+        },
+
+        adoptDog: {
+          id: "adoptDog",
+          text: "The dog is clearly attached. You bring it home, pick a silly name, and {name} suggests 'Chief Cuddles' — now you're a trio! Ending: <strong>You adopted the dog! Best date ever! 🐕💕</strong>",
+          choices: [],
+          ending: true,
+        },
+
+        foodComa: {
+          id: "foodComa",
+          text: "You both eat too much and fall into a delightful food-coma on the couch. {name} puts on a cartoon and you both fall asleep mid-laugh. Ending: <strong>Food coma cuddles — perfect night in. 😴🍕</strong>",
+          choices: [],
+          ending: true,
+        },
+
+        // Sushi branch
+        sushi: {
+          id: "sushi",
+          text: "Sushi is elegant. After dinner, it starts raining outside. Do you run for cover under an umbrella ☔ or dance in the rain 💃?",
+          choices: [
+            {
+              text: "Run for cover — cozy umbrella snuggle",
+              target: "umbrella",
+            },
+            {
+              text: "Dance in the rain — spontaneous romance",
+              target: "danceRain",
+            },
+          ],
+        },
+
+        umbrella: {
+          id: "umbrella",
+          text: "Under one tiny umbrella you squeeze close. {name} whispers a story you both laugh at. Later, you must decide: go to a rooftop for stargazing ✨ or watch a movie at home 🎬?",
+          choices: [
+            { text: "Rooftop stargazing ✨", target: "stars" },
+            { text: "Movie night at home 🎬", target: "movieNight" },
+          ],
+        },
+
+        danceRain: {
+          id: "danceRain",
+          text: "You splash through puddles, laugh, and end up soaked and happy. On the way home, {name} stops and pulls out a tiny dessert they saved — a shared bite. Ending: <strong>Romantic, messy, unforgettable kiss. 💋🍰</strong>",
+          choices: [],
+          ending: true,
+        },
+
+        stars: {
+          id: "stars",
+          text: "On the rooftop the sky is clear. You point at constellations and {name} dares you to make a wish. Do you wish for 'adventure' or 'forever'?",
+          choices: [
+            {
+              text: "Adventure — more spontaneous dates",
+              target: "adventureEnd",
+            },
+            { text: "Forever — cheesy but heartfelt", target: "foreverEnd" },
+          ],
+        },
+
+        movieNight: {
+          id: "movieNight",
+          text: "{name} argues for a rom-com, you push for an action film. You compromise and fall asleep halfway through — but the cuddle time was priceless. Ending: <strong>Cozy movie cuddles — sweet and simple. 🎥💤</strong>",
+          choices: [],
+          ending: true,
+        },
+
+        adventureEnd: {
+          id: "adventureEnd",
+          text: "You decide on adventure — a spontaneous road trip is planned. The map, the snacks, and the playlist are already a meme in the making. Ending: <strong>Road-trip lovers: laughing through every mile. 🚗🎶</strong>",
+          choices: [],
+          ending: true,
+        },
+
+        foreverEnd: {
+          id: "foreverEnd",
+          text: "You both say something a little ridiculous and a little sincere. {name} squeezes your hand and says, 'let's keep choosing each other.' Ending: <strong>A soft, lovely promise — forever sounds nice. 💍✨</strong>",
+          choices: [],
+          ending: true,
+        },
+      };
+
+      /* ---------------------------
+   Game logic (no frameworks)
+---------------------------- */
+
+      let historyStack = []; // array of node ids visited
+      let player = { name: "" }; // personalization token
+      const startNodeId = "start";
+
+      const el = {
+        storyText: document.getElementById("storyText"),
+        choices: document.getElementById("choices"),
+        history: document.getElementById("history"),
+        progressBar: document.getElementById("progressBar"),
+        progressLabel: document.getElementById("progressLabel"),
+        stepLabel: document.getElementById("stepLabel"),
+        nodeId: document.getElementById("nodeId"),
+        btnBack: document.getElementById("btn-back"),
+        btnRestart: document.getElementById("btn-restart"),
+        saveBtn: document.getElementById("saveBtn"),
+        customizeBtn: document.getElementById("customizeBtn"),
+        playerName: document.getElementById("playerName"),
+        applyName: document.getElementById("applyName"),
+        personalGreeting: document.getElementById("personalGreeting"),
+      };
+
+      function replaceTokens(text) {
+        if (!text) return "";
+        return text.replaceAll("{name}", player.name || "your love");
+      }
+
+      function renderNode(nodeId) {
+        const node = storyData[nodeId];
+        if (!node) {
+          el.storyText.innerHTML = "Oops — story node not found.";
+          el.choices.innerHTML = "";
+          return;
+        }
+
+        // push to history if new visit (avoid duplicating when going back)
+        const last = historyStack[historyStack.length - 1];
+        if (last !== nodeId) historyStack.push(nodeId);
+
+        // update text
+        el.storyText.innerHTML = replaceTokens(node.text);
+
+        // choices
+        el.choices.innerHTML = "";
+        if (Array.isArray(node.choices) && node.choices.length) {
+          node.choices.forEach((c) => {
+            const btn = document.createElement("button");
+            btn.className = "choice-btn";
+            // extract an emoji if present (first emoji-looking element) for small flair
+            const emoji = c.text.match(
+              /[\u{1F300}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}]/u
+            ) || [""];
+            btn.innerHTML = `<span class="choice-emoji">${
+              emoji[0] || "➡️"
+            }</span><span>${replaceTokens(c.text)}</span>`;
+            btn.onclick = () => {
+              renderNode(c.target);
+              updateUI();
+            };
+            el.choices.appendChild(btn);
+          });
+        } else {
+          // ending node
+          const endNote = document.createElement("div");
+          endNote.className = "small";
+          endNote.style.marginTop = "8px";
+          endNote.innerHTML = node.ending
+            ? "The End — try other choices to see more endings!"
+            : "";
+          el.choices.appendChild(endNote);
+
+          // Show a "restart" primary choice for quick replay
+          const replay = document.createElement("button");
+          replay.className = "choice-btn";
+          replay.innerHTML = `<span class="choice-emoji">🔁</span><span>Play again from start</span>`;
+          replay.onclick = () => {
+            restart();
+          };
+          el.choices.appendChild(replay);
+        }
+
+        updateUI();
+        updateHistoryPanel();
+        announceForA11y(replaceTokens(node.text));
+      }
+
+      function announceForA11y(msg) {
+        // Update aria-live is enough for simple announcements (we already set aria-live on storyText)
+        // Additional screen reader improvements could go here.
+        el.storyText.setAttribute("aria-label", msg);
+      }
+
+      function updateUI() {
+        const step = historyStack.length;
+        el.stepLabel.textContent = `Step ${step}`;
+        el.nodeId.textContent = `Node: ${
+          historyStack[historyStack.length - 1] || ""
+        }`;
+
+        // progress heuristic: count of unique nodes visited vs total nodes (simple)
+        const unique = Array.from(new Set(historyStack)).length;
+        const total = Object.keys(storyData).length;
+        const pct = Math.round((unique / total) * 100);
+        el.progressBar.style.width = pct + "%";
+        el.progressLabel.textContent = `${unique} / ${total} nodes visited`;
+
+        // greeting
+        el.personalGreeting.textContent = player.name
+          ? `Playing as: ${player.name}`
+          : `No name set — optional`;
+        // back button
+        el.btnBack.disabled = historyStack.length <= 1;
+        el.btnBack.style.opacity = el.btnBack.disabled ? "0.5" : "1";
+      }
+
+      function updateHistoryPanel() {
+        el.history.innerHTML = "";
+        historyStack.forEach((id, idx) => {
+          const node = storyData[id];
+          const div = document.createElement("div");
+          div.className = "hist-item";
+          div.innerHTML = `<strong>${idx + 1}.</strong> ${shortText(
+            replaceTokens(node?.text || id)
+          )}`;
+          el.history.appendChild(div);
+        });
+      }
+
+      function shortText(s, n = 80) {
+        return s.length > n ? s.slice(0, n - 1) + "…" : s;
+      }
+
+      function back() {
+        if (historyStack.length <= 1) return;
+        // pop current
+        historyStack.pop();
+        const prev = historyStack.pop(); // pop previous so renderNode will push it again (keeps logic consistent)
+        if (prev) renderNode(prev);
+        else renderNode(startNodeId);
+      }
+
+      function restart() {
+        historyStack = [];
+        renderNode(startNodeId);
+      }
+
+      function saveState() {
+        const payload = {
+          player,
+          history: historyStack,
+        };
+        localStorage.setItem("cyoa_saved", JSON.stringify(payload));
+        alert(
+          "Saved locally! You can reload and click 'Load' in the console (or implement a UI)."
+        );
+      }
+
+      function loadState() {
+        const raw = localStorage.getItem("cyoa_saved");
+        if (!raw) return false;
+        try {
+          const p = JSON.parse(raw);
+          player = p.player || player;
+          historyStack =
+            Array.isArray(p.history) && p.history.length
+              ? p.history
+              : [startNodeId];
+          const last = historyStack[historyStack.length - 1] || startNodeId;
+          // apply name in UI
+          el.playerName.value = player.name || "";
+          renderNode(last);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* Quick customize: opens instructions in console for editing storyData */
+      function openCustomizeInstructions() {
+        console.clear();
+        console.log("🎨 Quick Customize Instructions");
+        console.log(" - The story JSON is in the `storyData` variable.");
+        console.log(
+          " - Each node: { id, text, choices: [{text, target}], ending: true }"
+        );
+        console.log(
+          " - To edit a text: storyData['nodeId'].text = 'New text with {name} token';"
+        );
+        console.log(
+          " - To add a node: storyData['newId'] = { id:'newId', text:'...', choices:[] }"
+        );
+        console.log(
+          " - After changes, run: renderNode(historyStack[historyStack.length-1] || 'start');"
+        );
+        console.log(" - Or restart with: restart();");
+        console.log("");
+        console.log(
+          "Example: storyData['start'].text = 'New starting line for {name}!'; renderNode('start');"
+        );
+        alert(
+          "Customize console instructions printed. Open your browser console (F12) to edit the story JSON live."
+        );
+      }
+
+      /* event handlers */
+      el.btnBack.addEventListener("click", back);
+      el.btnRestart.addEventListener("click", restart);
+      el.saveBtn.addEventListener("click", saveState);
+      el.customizeBtn.addEventListener("click", openCustomizeInstructions);
+      el.applyName.addEventListener("click", () => {
+        player.name = (el.playerName.value || "").trim();
+        renderNode(historyStack[historyStack.length - 1] || startNodeId);
+      });
+
+      /* load saved if available otherwise start */
+      if (!loadState()) {
+        restart();
+      }
+
+      /* For dev: allow pressing number keys for quick choices (1..9) */
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "ArrowLeft") back();
+        if (ev.key === "r") restart();
+        if (ev.key >= "1" && ev.key <= "9") {
+          const idx = parseInt(ev.key, 10) - 1;
+          const list = Array.from(el.choices.querySelectorAll(".choice-btn"));
+          if (list[idx]) list[idx].click();
+        }
+      });
+    </script>
+
+    <!--
+INSTRUCTIONS (short):
+- Edit the `storyData` variable above to change text, choices, and endings.
+- Use the token {name} in text if you want it replaced with the personalization name.
+- Each node needs a unique id. A node with `ending: true` is treated as final (no choices).
+- To add more complexity, nest more nodes and choices — aim for at least 3 decision points for replayability.
+
+Example node:
+storyData['newScene'] = {
+  id: 'newScene',
+  text: "You see a comet! {name} smiles.",
+  choices: [{text: "Chase it", target: "chase"}, {text: "Watch quietly", target: "watch"}]
+};
+
+Then call: renderNode('newScene');
+-->
+  </body>
+</html>
